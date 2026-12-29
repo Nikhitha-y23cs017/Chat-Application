@@ -74,7 +74,10 @@ export function useChat() {
       if (cancelled) return;
       setMe(user);
       meRef.current = user._id;
-      s = socket.current = io(API, { withCredentials: true });
+      s = socket.current = io(API, {
+        // A fresh token for every connection attempt.
+        auth: (done) => api('/auth/socket-token').then(({ token }) => done({ token }), () => done({})),
+      });
       const presence = (userId, patch) => {
         const apply = (u) => (u._id === userId ? { ...u, ...patch } : u);
         setUsers((list) => list.map(apply));
@@ -87,7 +90,10 @@ export function useChat() {
         if (current) { s.emit('join-conversation', { conversationId: current.id }); load(current.id); }
       });
       s.on('disconnect', (reason) => { setConnected(false); setTyping({}); if (reason === 'io server disconnect') window.location.replace('/login'); });
-      s.on('connect_error', (e) => { if (e.message === 'unauthorized') window.location.replace('/login'); });
+      s.on('connect_error', (e) => {
+        if (e.message !== 'unauthorized') return;
+        api('/auth/me').then(() => setTimeout(() => !cancelled && s.connect(), 3000)).catch(fail);
+      });
       s.on('user-online', ({ userId }) => presence(userId, { isOnline: true }));
       s.on('user-offline', ({ userId, lastSeen }) => presence(userId, { isOnline: false, lastSeen }));
       s.on('typing', ({ conversationId }) => {
@@ -126,7 +132,7 @@ export function useChat() {
       }
     }).catch(() => window.location.replace('/login'));
     return () => { cancelled = true; s?.disconnect(); };
-  }, [refresh, load]);
+  }, [refresh, load, fail]);
 
   // Read receipts only while the conversation is open and the tab is visible.
   useEffect(() => {
@@ -176,7 +182,7 @@ export function useChat() {
     const { id } = activeRef.current;
     if (!file.size || file.size > 10 * 1024 * 1024) return setToast('Choose a file between 1 byte and 10 MB.');
     try {
-      const res = await fetch(`${API}/api/conversations/${id}/files?name=${encodeURIComponent(file.name)}`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/octet-stream' }, body: file });
+      const res = await fetch(`/api/conversations/${id}/files?name=${encodeURIComponent(file.name)}`, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: file });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw Object.assign(new Error(data.error || 'Upload failed.'), { status: res.status });
       if (activeRef.current?.id === id) setChat((c) => ({ ...c, messages: merge(c.messages, [data.message]) }));

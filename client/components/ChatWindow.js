@@ -1,7 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Avatar from './Avatar';
-import { API } from '@/lib/api';
 import { useVoice } from '@/lib/useVoice';
 
 const emojis = ['😀', '😂', '😍', '😊', '😎', '😢', '😡', '🙏', '👍', '👏', '🔥', '❤️', '🎉', '💯', '🤔', '👋'];
@@ -74,10 +73,10 @@ export default function ChatWindow({ chat, peer, onProfile }) {
               <div className={`max-w-[80%] rounded-lg px-3 py-1.5 shadow-sm ${mine ? 'bg-[#d9fdd3]' : 'bg-white'}`}>
                 {m.replyTo && <p className="mb-1 truncate border-l-4 border-emerald-600 bg-black/5 px-2 text-sm">{m.replyTo.message}</p>}
                 {m.messageType === 'file' && m.file.audio ? (
-                  <audio controls preload="none" src={`${API}/api/files/${m._id}?view=1`} className="max-w-full" />
+                  <audio controls preload="none" src={`/api/files/${m._id}?view=1`} className="max-w-full" />
                 ) : m.messageType === 'file' ? (
-                  <a href={`${API}/api/files/${m._id}`} className="block break-all">
-                    {m.file.image && <img src={`${API}/api/files/${m._id}?view=1`} alt="" className="mb-1 max-h-60 rounded" />}
+                  <a href={`/api/files/${m._id}`} className="block break-all">
+                    {m.file.image && <img src={`/api/files/${m._id}?view=1`} alt="" className="mb-1 max-h-60 rounded" />}
                     <span className="underline">📄 {m.file.name}</span>
                     <span className="block text-xs text-slate-500">{Math.max(1, Math.round(m.file.size / 1024))} KB · Download</span>
                   </a>

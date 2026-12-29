@@ -3,7 +3,7 @@ export const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
 export async function api(path, { body, method = body ? 'POST' : 'GET' } = {}) {
   let res;
   try {
-    res = await fetch(`${API}/api${path}`, { method, credentials: 'include', headers: body && { 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
+    res = await fetch(`/api${path}`, { method, headers: body && { 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
   } catch {
     throw new Error('Cannot reach the server.');
   }
