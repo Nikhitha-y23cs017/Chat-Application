@@ -16,7 +16,12 @@ export function createServer() {
   app.set('trust proxy', env.prod ? 1 : false);
   app.disable('x-powered-by');
   app.use(cors(corsOptions));
-  app.use((req, res, next) => (req.headers.origin && req.headers.origin !== env.origin ? res.status(403).json({ error: 'Origin not allowed.' }) : next()));
+    app.use((req, res, next) => {
+    const from = req.headers.origin;
+    if (!from || from === env.origin) return next();
+    console.log(`Blocked origin: ${from} | CLIENT_ORIGIN is: ${env.origin}`);
+    res.status(403).json({ error: 'Origin not allowed.' });
+  });
   app.use(express.json({ limit: '100kb' }));
   app.use('/api', routes);
   app.use(errorHandler);
