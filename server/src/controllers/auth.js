@@ -1,3 +1,4 @@
+import { createSocketToken } from '../middleware/auth.js';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 import { User } from '../models/index.js';
@@ -34,3 +35,5 @@ export async function logout(req, res) {
 }
 
 export const me = (req, res) => res.json({ user: publicUser(req.user) });
+
+export const socketToken = (req, res) => res.set('Cache-Control', 'no-store').json({ token: createSocketToken(req.user) });

@@ -55,14 +55,12 @@ Open http://localhost:3000.
 Client sends: `join-conversation`, `send-message`, `typing`, `stop-typing`, `message-delivered`, `message-read`.
 Server sends: `receive-message`, `message-delivered`, `message-read`, `typing`, `stop-typing`, `user-online`, `user-offline`.
 
-## Deployment
-1. Use MongoDB Atlas. Host the server on a service that keeps a long-running process with WebSockets (Render, Railway, a VPS).
-2. Host the client on Vercel or any Node host.
-3. Put both on subdomains of one domain you own (`chat.example.com`, `api.example.com`) over HTTPS. The login cookie is SameSite=Lax, so unrelated domains will not work.
-4. Server env: `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, `CLIENT_ORIGIN=https://chat.example.com`. Start with `npm start`.
-5. Client env (set before building): `NEXT_PUBLIC_API_URL=https://api.example.com`. Then `npm run build` and `npm start`.
+## Deployment (Vercel + Render, no domain needed)
+1. MongoDB Atlas: create a cluster and database user. Under Network Access allow Render (0.0.0.0/0 for a demo, with a strong password).
+2. Render web service: Root Directory `server`, build `npm install`, start `npm start`. Env: `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, `CLIENT_ORIGIN` (the Vercel address, no trailing slash), and either the `TWILIO_*` values or `OTP_IN_LOGS=true` (demo only).
+3. Vercel: Root Directory `client`, framework Next.js. Env: `NEXT_PUBLIC_API_URL` (the Render address, no trailing slash). Redeploy after changing it.
 
-Run one server instance. Scaling out needs the Socket.IO Redis adapter and shared presence and rate limits.
+The website forwards `/api` to the server; the socket connects to the server directly with a 60-second token. Run one server instance. Uploaded files need a persistent disk or cloud storage.
 
 ## Limits and extending
 Anyone signed in can check whether a number is registered (rate limited). Browsers cannot sync a phone's contacts automatically: use a .vcf import, or the contact picker on Android Chrome over HTTPS. Real SMS needs a provider such as Twilio.

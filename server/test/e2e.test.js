@@ -93,6 +93,12 @@ test('two users chat; a third cannot read it', { timeout: 30000 }, async () => {
   await sa.emitWithAck('delete-message', { messageId: file._id, forEveryone: true });
   assert.equal((await get(b.cookie)).status, 404);
 
+  const { token } = (await call('/auth/socket-token', c.cookie)).data;
+  const viaToken = connect(url, { auth: { token }, transports: ['websocket'], forceNew: true });
+  await next(viaToken, 'connect');
+  viaToken.disconnect();
+  assert.equal((await call('/auth/me', `token=${token}`)).status, 401);
+
   const offline = next(sa, 'user-offline');
   sb.disconnect();
   assert.equal((await offline).userId, b.data.user._id);

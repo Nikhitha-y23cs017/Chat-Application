@@ -1,5 +1,5 @@
 import { env } from '../config/env.js';
-import { userFromCookie } from '../middleware/auth.js';
+import { userFromCookie, userFromSocketToken } from '../middleware/auth.js';
 import { Conversation, User } from '../models/index.js';
 import { deleteMessage, editMessage } from '../services/edit.js';
 import { markStatus, membership, sendMessage } from '../services/chat.js';
@@ -20,7 +20,8 @@ export function setupSocket(io) {
   io.use(async (socket, next) => {
     try {
       const user = socket.handshake.headers.origin && socket.handshake.headers.origin !== env.origin
-        ? null : await userFromCookie(socket.handshake.headers.cookie);
+        ? null
+        : socket.handshake.auth?.token ? await userFromSocketToken(socket.handshake.auth.token) : await userFromCookie(socket.handshake.headers.cookie);
       if (!user) return next(new Error('unauthorized'));
       socket.data.userId = String(user._id);
       next();

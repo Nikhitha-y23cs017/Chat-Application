@@ -8,7 +8,7 @@ import * as chat from '../controllers/chat.js';
 import { requireAuth } from '../middleware/auth.js';
 
 const router = Router();
-const authLimit = rateLimit({ windowMs: 15 * 60000, limit: 20, message: { error: 'Too many attempts. Try again later.' } });
+const authLimit = rateLimit({ windowMs: 15 * 60000, limit: 100, message: { error: 'Too many attempts. Try again later.' } });
 const contactLimit = rateLimit({ windowMs: 60000, limit: 10, message: { error: 'Too many contact requests. Wait a minute.' } });
 const sendLimit = rateLimit({ windowMs: 10000, limit: 30, message: { error: 'You are sending too fast.' } });
 
@@ -17,6 +17,7 @@ router.post('/auth/verify', authLimit, auth.verifyOtp);
 router.use(requireAuth);
 router.post('/auth/logout', auth.logout);
 router.get('/auth/me', auth.me);
+router.get('/auth/socket-token', auth.socketToken);
 router.get('/users', users.listUsers);
 router.patch('/users/me', users.updateProfile);
 router.post('/contacts', contactLimit, contacts.addContacts);

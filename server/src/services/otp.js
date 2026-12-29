@@ -27,7 +27,8 @@ async function deliver(phone, code) {
     if (!res.ok) { console.error(await res.text()); throw new AppError(422, 'The SMS could not be sent.'); }
     return;
   }
-  if (env.prod) throw new Error('SMS is not configured');
+  // OTP_IN_LOGS is for demos only: whoever reads the logs can sign in as anyone.
+  if (env.prod && process.env.OTP_IN_LOGS !== 'true') throw new Error('SMS is not configured');
   console.log(`\n>>> OTP for ${phone}: ${code}\n`); // test mode only
 }
 
